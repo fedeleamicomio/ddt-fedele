@@ -56,6 +56,18 @@ main_js = one(main_js, "(function(){var D=new Object();try{D=JSON.parse($('dp').
               "[].slice.call(P.querySelectorAll('option')).forEach(function(o){if(o.value&&o.value!='nuova')P.removeChild(o)});")
 main_js = one(main_js, "P.appendChild(o)})})();var KK=", "P.appendChild(o)})};var KK=")
 main_js = one(main_js, "fetch(location.pathname+'?k='", "fetch(HOOK+'?k='")
+# listino urne (13/12): in ordine di prezzo (standard a 0 € in cima), scelta mantenuta quando arriva il listino
+# nuovo, e copia nel telefono rinnovata da sola se ha più di 6 ore (prima restava finché non si toccava «Aggiorna»)
+main_js = one(main_js, "function UL(L){[].slice.call(US.querySelectorAll('option'))",
+              "function UL(L){var cu=US.value;L=L.slice().sort(function(a,b){var x=a[2]===''?1e9:Number(a[2]),y=b[2]===''?1e9:Number(b[2]);"
+              "return x-y||String(a[1]).localeCompare(String(b[1]),'it')});[].slice.call(US.querySelectorAll('option'))")
+main_js = one(main_js, "if(!$('n_pu').value)$('n_pu').value=up()}}function LF(",
+              "if(!$('n_pu').value)$('n_pu').value=up()}if(cu&&US.value!=cu){US.value=cu;if(US.selectedIndex<0)US.selectedIndex=0}}function LF(")
+main_js = one(main_js, "try{localStorage.setItem(k,JSON.stringify(L))}catch(e){}",
+              "try{localStorage.setItem(k,JSON.stringify(L));localStorage.setItem(k+'t',String(Date.now()))}catch(e){}")
+main_js = one(main_js, "var UC=null;try{UC=JSON.parse(localStorage.getItem(UK)||'null')}catch(e){}if(UC&&UC.length){UL(UC)}else{UF()}",
+              "var UC=null,UT=0;try{UC=JSON.parse(localStorage.getItem(UK)||'null');UT=Number(localStorage.getItem(UK+'t'))||0}catch(e){}"
+              "if(UC&&UC.length){UL(UC)}if(!(UC&&UC.length)||Date.now()-UT>21600000){UF()}")
 
 boot = open(os.path.join(HERE, 'boot.js'), encoding='utf-8').read()
 load = open(os.path.join(HERE, 'load.js'), encoding='utf-8').read()
