@@ -114,13 +114,14 @@ pre{white-space:pre-wrap;font:14px/1.4 inherit;background:#fbfaf7;border:1px sol
 <button type="button" id="cp" class="gr">📋 Copia il messaggio del modulo</button>
 <pre id="msg"></pre>
 <a id="tm" class="bt" href="#">👥 Avvisa il gruppo di lavoro</a>
+<h2>Senza modulo</h2>
 <a id="rit" class="bt rt" href="#">🚐 Metti in ritiro senza modulo</a>
 <p class="cm">«Metti in ritiro» crea subito la pratica e apre 📝 Da verificare per giorno, ora e calendario: usalo quando i dati li prendete al ritiro.</p>
 <button type="button" id="nw" class="gr">➕ Nuova chiamata</button>
 </div>
 
 <a class="bt gr" href="https://fedeleamicomio.com/menu-operatori/">🏠 Menu</a>
-<p class="ver">Chiamata · versione 2026-12-14a</p>
+<p class="ver">Chiamata · versione 2026-12-14b</p>
 </main>
 <script>
 (function(){
@@ -211,7 +212,7 @@ $('wa').onclick=inv;$('wb').onclick=inv;
 $('cp').onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(m).then(function(){$('cp').textContent='✓ Messaggio copiato';inv()})};
 function grp(){var o=['📞 Nuova chiamata – presa da '+chiN,'🐾 '+(S.an||'Senza nome')+(S.sp?' ('+S.sp+')':'')+(S.sv&&S.sv!=='Da decidere'?' – '+S.sv:'')];if(S.cli)o.push('👤 '+S.cli);if(S.tel)o.push('📱 '+S.tel);if(S.ind)o.push('📍 '+S.ind);if(S.nt)o.push('📝 '+S.nt.slice(0,500));o.push(S.inv?'📨 Modulo inviato al cliente – in attesa':'🚐 Modulo non ancora inviato');$('tm').href='https://wa.me/?text='+enc(o.join('\n'))}
 grp();
-$('rit').href=HOOK+'?k='+enc(KEY)+'&a=rit&id='+enc(S.id);
+$('rit').href=HOOK+'?k='+enc(KEY)+'&a=rit&id='+enc(S.id);$('rit').onclick=function(e){if(!confirm('Creo subito la pratica e la apro in Da verificare per giorno e ora?\n\nSe aspetti il modulo del cliente, premi Annulla.'))e.preventDefault()};
 $('okm').textContent=S.inv?'Modulo già mandato da qui.':'Manda il modulo al cliente, poi avvisa il gruppo.'}
 $('nw').onclick=function(){ls('chLast',null);ls('chDraft',null);location.href=location.pathname+'?k='+enc(KEY)};
 })();
