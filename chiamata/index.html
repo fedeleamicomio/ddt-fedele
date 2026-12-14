@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chiamata">
+<title>📞 Chiamata</title>
+<style>
+body{margin:0;background:#f6f3ee;color:#2b2a28;font:17px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 56px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#6f6a62;font-size:14px;margin:0 0 10px}
+h2{font-size:14px;margin:22px 0 6px;padding-top:12px;border-top:1px solid #d9d2c4;color:#5b6b4e;text-transform:uppercase;letter-spacing:.05em}
+label.t{display:block;font-size:14px;font-weight:600;color:#6f6a62;margin:12px 0 6px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #e2ddd4;border-radius:12px;font:inherit;min-height:48px;background:#fff;color:#2b2a28}
+textarea{min-height:120px}
+.row{display:flex;gap:8px}.row input{flex:1}.row button{width:auto;margin:0;padding:0 16px}
+.pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.pills label{display:block;margin:0;padding:12px 6px;border:1px solid #e2ddd4;border-radius:12px;background:#fff;text-align:center;font-size:16px}
+.pills input{width:auto;min-height:0;margin-right:6px}
+button,a.bt{display:block;width:100%;box-sizing:border-box;margin-top:14px;padding:15px;border:0;border-radius:14px;background:#5b6b4e;color:#fff;font:inherit;font-weight:650;text-align:center;text-decoration:none}
+button:disabled{opacity:.6}
+.gr{background:#e9e4da!important;color:#2b2a28!important;font-weight:500!important}
+.wa{background:#25a35a!important}.wb{background:#3b7f5f!important}.rt{background:#7a5a2e!important}
+.hide{display:none!important}
+.err{color:#a33;font-weight:600}
+.cm{color:#6f6a62;font-size:14px;margin-top:6px}
+.res{margin-top:6px;border:1px solid #e2ddd4;border-radius:12px;background:#fff;max-height:260px;overflow:auto}
+.res div{padding:10px 12px;border-bottom:1px solid #eee;cursor:pointer}.res div:last-child{border-bottom:0}
+.res small{color:#6f6a62;display:block}
+.card{margin-top:12px;padding:14px;border:1px solid #5b6b4e;border-radius:14px;background:#fff}
+.chip{display:inline-block;margin-top:8px;padding:6px 10px;border-radius:10px;background:#eef1ea;color:#3d5a4a;font-size:15px}
+pre{white-space:pre-wrap;font:14px/1.4 inherit;background:#fbfaf7;border:1px solid #eee;border-radius:10px;padding:10px;margin-top:10px}
+.ver{color:#aaa;font-size:12px;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<div id="nokey" class="hide"><h1>📞 Chiamata</h1><p>Questo link non è completo.</p><p>Apri la pagina dal tuo link personale o dal <a href="https://fedeleamicomio.com/menu-operatori/">Menu operatori</a>.</p></div>
+
+<form id="f" class="hide" autocomplete="off" novalidate>
+<h1>📞 Nuova chiamata</h1>
+<p class="sub">Scrivi quello che sai: il resto arriva con il modulo del cliente o al ritiro. Puoi dettare con il microfono della tastiera.</p>
+
+<label class="t" for="op">Chiamata presa da</label>
+<select id="op"><option value="A - Fabrizio">A – Fabrizio</option><option value="D - Marco">D – Marco</option><option value="B - Nicola">B – Nicola</option><option value="C - Ufficio">C – Ufficio</option></select>
+
+<label class="t" for="tel">Telefono di chi chiama</label>
+<div class="row"><input id="tel" type="tel" inputmode="tel" placeholder="es. 333 123 4567"><button type="button" id="paste" class="gr">Incolla</button></div>
+
+<label class="t">Chi chiama</label>
+<div class="pills">
+<label><input type="radio" name="chi" value="Privato" checked>Privato</label>
+<label><input type="radio" name="chi" value="Clinica / veterinario">Clinica</label>
+<label><input type="radio" name="chi" value="Collaboratore">Collaboratore</label>
+</div>
+
+<div id="dpriv">
+<label class="t" for="cli">Nome e cognome del cliente</label>
+<input id="cli" autocapitalize="words">
+</div>
+
+<div id="dclin" class="hide">
+<label class="t" for="cq">Cerca la clinica o il collaboratore in anagrafica</label>
+<div class="row"><input id="cq" placeholder="almeno 3 lettere"><button type="button" id="cgo" class="gr">Cerca</button></div>
+<div id="cres" class="res hide"></div>
+<div id="csel" class="chip hide"></div>
+<p class="cm" id="cmsg"></p>
+<label class="t" for="prop">Proprietario dell’animale <span style="font-weight:400">(se lo sai)</span></label>
+<input id="prop" autocapitalize="words">
+</div>
+
+<h2>L’animale</h2>
+<label class="t" for="an">Nome</label>
+<input id="an" autocapitalize="words" placeholder="se non lo sai lascia vuoto">
+<label class="t">Specie</label>
+<div class="pills">
+<label><input type="radio" name="sp" value="Cane">Cane</label>
+<label><input type="radio" name="sp" value="Gatto">Gatto</label>
+<label><input type="radio" name="sp" value="Altro">Altro</label>
+</div>
+<input id="spa" class="hide" placeholder="Quale animale?" style="margin-top:8px">
+
+<label class="t">Servizio</label>
+<div class="pills">
+<label><input type="radio" name="sv" value="Da decidere" checked>Da decidere</label>
+<label><input type="radio" name="sv" value="Insieme">Insieme</label>
+<label><input type="radio" name="sv" value="Con Te">Con Te</label>
+<label><input type="radio" name="sv" value="Per sempre">Per sempre</label>
+</div>
+
+<label class="t" for="ind">Dove ritirare <span style="font-weight:400">(indirizzo o clinica)</span></label>
+<input id="ind">
+
+<label class="t" for="note">Note della telefonata</label>
+<textarea id="note" placeholder="accordi, prezzo, urna, orari, quello che ti hanno detto"></textarea>
+
+<button type="submit" id="go">💾 Salva la chiamata</button>
+<p class="err" id="err"></p>
+<p class="cm">Quello che scrivi resta salvato in questo telefono finché non premi Salva, anche se arriva un’altra chiamata.</p>
+</form>
+
+<div id="ok" class="hide">
+<h1>✅ Chiamata salvata</h1>
+<div class="card" id="sum"></div>
+<p class="cm" id="okm"></p>
+<div id="dwa">
+<a id="wa" class="bt wa" href="#">📲 Manda il modulo su WhatsApp</a>
+<a id="wb" class="bt wb" href="#" target="_blank">💻 WhatsApp Web</a>
+</div>
+<p class="cm hide" id="notel">Manca il telefono: manda la risposta rapida /modulocliente da WhatsApp. Quando il modulo arriva si unisce alla chiamata dal telefono del cliente, oppure lo abbina l’ufficio.</p>
+<button type="button" id="cp" class="gr">📋 Copia il messaggio del modulo</button>
+<pre id="msg"></pre>
+<a id="tm" class="bt" href="#">👥 Avvisa il gruppo di lavoro</a>
+<a id="rit" class="bt rt" href="#">🚐 Metti in ritiro senza modulo</a>
+<p class="cm">«Metti in ritiro» crea subito la pratica e apre 📝 Da verificare per giorno, ora e calendario: usalo quando i dati li prendete al ritiro.</p>
+<button type="button" id="nw" class="gr">➕ Nuova chiamata</button>
+</div>
+
+<a class="bt gr" href="https://fedeleamicomio.com/menu-operatori/">🏠 Menu</a>
+<p class="ver">Chiamata · versione 2026-12-14a</p>
+</main>
+<script>
+(function(){
+var HOOK='https://hook.eu1.make.com/3jomhjkesxfjem6ej6gb9qiaeu4lliyc';
+var CERCA='https://hook.eu1.make.com/6igl2kploodc2e7cvb4fm2pkopqk5ek4';
+var MODULO='https://hook.eu1.make.com/ijycxu775uw6upjq2c3bpubrwh3s67ir';
+var DS='4369a584-d744-81d3-9505-000b01b49b8d';
+var $=function(i){return document.getElementById(i)};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+var Q=new URLSearchParams(location.search);
+var KEY=Q.get('k')||'';if(KEY)ls('fk',KEY);else KEY=ls('fk')||'';
+var OPL={A:'A - Fabrizio',B:'B - Nicola',C:'C - Ufficio',D:'D - Marco'};
+var q_op=(Q.get('op')||'').toUpperCase();if(OPL[q_op])ls('chop',OPL[q_op]);
+if(!KEY){$('nokey').classList.remove('hide');return}
+$('f').classList.remove('hide');
+if(ls('chop'))$('op').value=ls('chop');
+$('op').onchange=function(){ls('chop',$('op').value)};
+function rv(n){var r=document.querySelector('input[name='+n+']:checked');return r?r.value:''}
+function setr(n,v){[].slice.call(document.querySelectorAll('input[name='+n+']')).forEach(function(r){r.checked=(r.value===v)})}
+var CID='',CNAME='';
+var FIELDS=['tel','cli','prop','an','spa','ind','note','cq'];
+function upd(){var c=rv('chi');$('dpriv').classList.toggle('hide',c!=='Privato');$('dclin').classList.toggle('hide',c==='Privato');$('spa').classList.toggle('hide',rv('sp')!=='Altro')}
+function draft(){var d={chi:rv('chi'),sp:rv('sp'),sv:rv('sv'),cid:CID,cname:CNAME,c:CODE};FIELDS.forEach(function(i){d[i]=$(i).value});ls('chDraft',JSON.stringify(d))}
+var CODE='';
+function newCode(){return 'CH'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase()}
+// bozza salvata (se la pagina si è chiusa a metà)
+var D=null;try{D=JSON.parse(ls('chDraft')||'null')}catch(e){}
+if(D){FIELDS.forEach(function(i){if(D[i])$(i).value=D[i]});if(D.chi)setr('chi',D.chi);if(D.sp)setr('sp',D.sp);if(D.sv)setr('sv',D.sv);CID=D.cid||'';CNAME=D.cname||'';CODE=D.c||'';if(CID)showSel()}
+// testo dettato e telefono dal comando rapido
+var t=(Q.get('t')||'').trim();if(t){var n=$('note').value.trim();if(n.indexOf(t)<0)$('note').value=(n?n+'\n':'')+t}
+var qt=(Q.get('tel')||'').replace(/[^0-9+]/g,'');if(qt.replace(/\D/g,'').length>=8&&qt.replace(/\D/g,'').length<=13&&!$('tel').value)$('tel').value=qt;
+if(t||qt){try{history.replaceState(null,'',location.pathname+'?k='+encodeURIComponent(KEY))}catch(e){}}
+if(!CODE)CODE=newCode();
+var HASD=D&&FIELDS.some(function(i){return D[i]});
+var L0=null;try{L0=JSON.parse(ls('chLast')||'null')}catch(e){}
+upd();
+if(!t&&!qt&&!HASD&&L0&&L0.id){show(L0)}else{draft()}
+$('f').addEventListener('change',function(){upd();draft()});
+$('f').addEventListener('input',draft);
+$('paste').onclick=function(){if(!navigator.clipboard||!navigator.clipboard.readText){$('err').textContent='Il telefono non permette di incollare da qui: tieni premuto nel campo e scegli Incolla.';return}navigator.clipboard.readText().then(function(x){var d=String(x||'').replace(/[^0-9+]/g,'');if(d.replace(/\D/g,'').length>=6){$('tel').value=d;draft()}else $('err').textContent='Negli appunti non c’è un numero di telefono.'}).catch(function(){$('err').textContent='Tieni premuto nel campo Telefono e scegli Incolla.'})};
+function showSel(){$('csel').textContent='✓ '+CNAME;$('csel').classList.remove('hide')}
+function cerca(){var q=$('cq').value.trim();if(q.length<3){$('cmsg').textContent='Scrivi almeno 3 lettere.';return}$('cmsg').textContent='Cerco…';
+fetch(CERCA+'?k='+encodeURIComponent(KEY)+'&q='+encodeURIComponent(q)).then(function(r){return r.text()}).then(function(tx){var R=$('cres');R.innerHTML='';var L=tx.split('\n').map(function(l){return l.split('|')}).filter(function(a){return a[0]&&a[0]!=='x'&&a[1]});
+$('cmsg').textContent=L.length?'Tocca quella giusta:':'Nessuna scheda trovata: scrivi il nome nelle note.';
+L.forEach(function(a){var d=document.createElement('div');d.innerHTML='<b></b><small></small>';d.querySelector('b').textContent=a[1];d.querySelector('small').textContent=[a[7],a[3],a[6]].filter(Boolean).join(' · ');d.onclick=function(){CID=a[0];CNAME=a[1];showSel();R.classList.add('hide');$('cmsg').textContent='';if(!$('tel').value&&a[3])$('tel').value=a[3].replace(/[^0-9+]/g,'');if(!$('ind').value)$('ind').value=a[1]+(a[2]?', '+a[2]:(a[7]?', '+a[7]:''));draft()};R.appendChild(d)});R.classList.toggle('hide',!L.length)}).catch(function(){$('cmsg').textContent='Ricerca non riuscita: riprova o scrivi il nome nelle note.'})}
+$('cgo').onclick=cerca;$('cq').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();cerca()}});
+function rt(s){s=String(s||'');var o=[];for(var i=0;i<s.length;i+=1900)o.push({ text: { content: s.slice(i,i+1900) } });return o}
+function sel(v){return v?{ select: { name: v } }:{ select: null }}
+$('f').onsubmit=function(ev){ev.preventDefault();$('err').textContent='';
+var chi=rv('chi'),sp=rv('sp')==='Altro'?$('spa').value.trim():rv('sp'),an=$('an').value.trim(),tel=$('tel').value.trim();
+var cli=chi==='Privato'?$('cli').value.trim():(CNAME||$('cq').value.trim());
+var nt=$('note').value.trim();if(chi!=='Privato'&&$('prop').value.trim())nt='Proprietario: '+$('prop').value.trim()+(nt?'\n'+nt:'');
+if(!tel&&!cli&&!an&&!nt){$('err').textContent='Scrivi almeno il telefono, il nome o una nota.';return}
+var pr={ };
+pr['Chiamata']={ title: rt((an||'Senza nome')+' – '+(cli||'cliente da sapere')) };
+pr['Data e ora']={ date: { start: new Date().toISOString() } };
+pr['Preso da']=sel($('op').value);
+pr['Chi chiama']=sel(chi);
+pr['Cliente']={ rich_text: rt(cli) };
+pr['Telefono']={ phone_number: tel||null };
+pr['Clinica']={ relation: (chi!=='Privato'&&CID)?[ { id: CID } ]:[] };
+pr['Nome animale']={ rich_text: rt(an) };
+pr['Specie']={ rich_text: rt(sp) };
+pr['Servizio']=sel(rv('sv')||'Da decidere');
+pr['Indirizzo ritiro']={ rich_text: rt($('ind').value.trim()) };
+pr['Note']={ rich_text: rt(nt) };
+pr['Codice']={ rich_text: rt(CODE) };
+pr['Stato']=sel('Aperta');
+var pb=JSON.stringify({ parent: { data_source_id: DS }, properties: pr });
+var b=$('go');b.disabled=true;b.textContent='Salvo…';
+var body=new URLSearchParams();body.set('k',KEY);body.set('a','save');body.set('c',CODE);body.set('pb',pb);
+fetch(HOOK,{ method: 'POST', body: body }).then(function(r){return r.text()}).then(function(tx){var j=null;try{j=JSON.parse(tx)}catch(e){}
+if(!j||!j.id)throw new Error(tx||'risposta vuota');
+var S={ id: j.id, c: CODE, an: an, sp: sp, cli: cli, tel: tel, chi: chi, sv: rv('sv'), ind: $('ind').value.trim(), nt: nt, op: $('op').value };
+ls('chLast',JSON.stringify(S));ls('chDraft',null);show(S)}).catch(function(e){b.disabled=false;b.textContent='💾 Salva la chiamata';$('err').textContent='Non salvata ('+String(e.message||e).slice(0,80)+'). Quello che hai scritto è al sicuro: riprova quando c’è campo.'})};
+function enc(s){return encodeURIComponent(s)}
+function show(S){$('f').classList.add('hide');$('ok').classList.remove('hide');try{window.scrollTo(0,0)}catch(e){}
+var chiN=({ 'A - Fabrizio': 'Fabrizio', 'B - Nicola': 'Nicola', 'D - Marco': 'Marco' })[S.op]||'Fabrizio';
+var sum=$('sum');sum.innerHTML='';function ln(a,b){if(!b)return;var p=document.createElement('div');p.innerHTML='<span style="color:#6f6a62"></span> <b></b>';p.firstChild.textContent=a;p.lastChild.textContent=b;sum.appendChild(p)}
+ln('🐾',(S.an||'Senza nome')+(S.sp?' · '+S.sp:''));ln('👤',S.cli);ln('📱',S.tel);ln('🕯️',S.sv&&S.sv!=='Da decidere'?S.sv:'');ln('📍',S.ind);ln('📝',S.nt);
+var n=S.an;var m='https://fedeleamicomio.com/ricordo/\n\nBuongiorno, sono '+chiN+' di Fedele Amico Mio. Mi dispiace molto per la perdita '+(n?'di '+n+'. Per prendercene cura':'del vostro compagno. Per prenderci cura di lui')+' con tutta l’attenzione che merita, vi chiedo di compilare questo breve modulo, ci vorranno solo pochi minuti: '+MODULO+'?m='+S.c+'\nQui trovate anche il nostro catalogo delle urne, potete guardarlo con calma: https://wa.me/c/393601040312\nSe preferite, potete anche scrivermi i dati qui in chat. Vi ricontatto io appena possibile. Sono vicino a voi in questo momento.';
+$('msg').textContent=m;
+var tt=(S.tel||'').replace(/[^0-9]/g,'');if(tt.indexOf('00')===0)tt=tt.slice(2);else if(tt&&tt.length<=10)tt='39'+tt;
+$('dwa').classList.toggle('hide',!tt);$('notel').classList.toggle('hide',!!tt);
+$('wa').href='https://wa.me/'+tt+'?text='+enc(m);$('wb').href='https://web.whatsapp.com/send?phone='+tt+'&text='+enc(m);
+function inv(){S.inv=1;ls('chLast',JSON.stringify(S));grp();try{fetch(HOOK+'?k='+enc(KEY)+'&a=inv&id='+enc(S.id),{ keepalive: true })}catch(e){}}
+$('wa').onclick=inv;$('wb').onclick=inv;
+$('cp').onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(m).then(function(){$('cp').textContent='✓ Messaggio copiato';inv()})};
+function grp(){var o=['📞 Nuova chiamata – presa da '+chiN,'🐾 '+(S.an||'Senza nome')+(S.sp?' ('+S.sp+')':'')+(S.sv&&S.sv!=='Da decidere'?' – '+S.sv:'')];if(S.cli)o.push('👤 '+S.cli);if(S.tel)o.push('📱 '+S.tel);if(S.ind)o.push('📍 '+S.ind);if(S.nt)o.push('📝 '+S.nt.slice(0,500));o.push(S.inv?'📨 Modulo inviato al cliente – in attesa':'🚐 Modulo non ancora inviato');$('tm').href='https://wa.me/?text='+enc(o.join('\n'))}
+grp();
+$('rit').href=HOOK+'?k='+enc(KEY)+'&a=rit&id='+enc(S.id);
+$('okm').textContent=S.inv?'Modulo già mandato da qui.':'Manda il modulo al cliente, poi avvisa il gruppo.'}
+$('nw').onclick=function(){ls('chLast',null);ls('chDraft',null);location.href=location.pathname+'?k='+enc(KEY)};
+})();
+</script>
+</body>
+</html>
