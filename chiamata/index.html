@@ -42,7 +42,7 @@ pre{white-space:pre-wrap;font:14px/1.4 inherit;background:#fbfaf7;border:1px sol
 
 <form id="f" class="hide" autocomplete="off" novalidate>
 <h1>📞 Nuova chiamata</h1>
-<a id="lastl" class="bt gr hide" href="#"></a>
+<div id="aperte" class="hide" style="margin:8px 0 14px;padding:10px;border:1px solid #e3ddd2;border-radius:10px;background:#faf8f4"><div style="font-weight:600;margin-bottom:6px">📋 Chiamate ancora aperte – tocca per riaprirla</div><div id="apl"></div></div>
 <p class="sub">Scrivi quello che sai: il resto arriva con il modulo del cliente o al ritiro. Puoi dettare con il microfono della tastiera.</p>
 
 <label class="t" for="op">Chiamata presa da</label>
@@ -122,7 +122,7 @@ pre{white-space:pre-wrap;font:14px/1.4 inherit;background:#fbfaf7;border:1px sol
 </div>
 
 <a class="bt gr" href="https://fedeleamicomio.com/menu-operatori/">🏠 Menu</a>
-<p class="ver">Chiamata · versione 2026-12-15a</p>
+<p class="ver">Chiamata · versione 2026-12-15b</p>
 </main>
 <script>
 (function(){
@@ -160,7 +160,13 @@ var HASD=D&&FIELDS.some(function(i){return D[i]});
 var L0=null;try{L0=JSON.parse(ls('chLast')||'null')}catch(e){}
 upd();
 if(!t&&!qt&&!HASD&&L0&&L0.id){show(L0)}else{draft()}
-if(L0&&L0.id&&$('ok').classList.contains('hide')){$('lastl').textContent='↩︎ Ultima chiamata salvata: '+(L0.an||'Senza nome')+(L0.cli?' – '+L0.cli:'');$('lastl').classList.remove('hide');$('lastl').onclick=function(e){e.preventDefault();show(L0)}}
+function pt(p,k){try{var v=p[k];if(v.title)return v.title.map(function(x){return x.plain_text}).join('');if(v.rich_text)return v.rich_text.map(function(x){return x.plain_text}).join('');if(v.select)return v.select?v.select.name:'';if('phone_number' in v)return v.phone_number||'';if(v.date)return v.date.start||''}catch(e){}return ''}
+function aperte(){try{fetch(HOOK+'?k='+enc(KEY)+'&a=list',{ cache: 'no-store' }).then(function(r){return r.json()}).then(function(R){if(!Array.isArray(R)||!R.length)return;var B=$('apl');B.innerHTML='';
+R.forEach(function(x){var p=x.properties||{};var S={ id: x.id, c: pt(p,'Codice'), an: pt(p,'Nome animale'), sp: pt(p,'Specie'), cli: pt(p,'Cliente'), tel: pt(p,'Telefono'), chi: pt(p,'Chi chiama'), sv: pt(p,'Servizio'), ind: pt(p,'Indirizzo ritiro'), nt: pt(p,'Note'), op: pt(p,'Preso da'), inv: pt(p,'Stato')==='Modulo inviato'?1:0 };
+var dt=pt(p,'Data e ora'),dd='';try{var d=new Date(dt);dd=d.toLocaleDateString('it-IT',{ day: '2-digit', month: '2-digit' })+' '+d.toLocaleTimeString('it-IT',{ hour: '2-digit', minute: '2-digit' })}catch(e){}
+var b=document.createElement('button');b.type='button';b.className='gr';b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.textContent=(S.an||'Senza nome')+(S.cli?' – '+S.cli:'')+'  ·  '+dd+(S.inv?'  · 📨 modulo inviato':'  · ⏳ aperta');b.onclick=function(){ls('chLast',JSON.stringify(S));show(S)};B.appendChild(b)});
+$('aperte').classList.remove('hide')}).catch(function(){})}catch(e){}}
+if($('ok').classList.contains('hide'))aperte();
 $('f').addEventListener('change',function(){upd();draft()});
 $('f').addEventListener('input',draft);
 $('paste').onclick=function(){if(!navigator.clipboard||!navigator.clipboard.readText){$('err').textContent='Il telefono non permette di incollare da qui: tieni premuto nel campo e scegli Incolla.';return}navigator.clipboard.readText().then(function(x){var d=String(x||'').replace(/[^0-9+]/g,'');if(d.replace(/\D/g,'').length>=6){$('tel').value=d;draft()}else $('err').textContent='Negli appunti non c’è un numero di telefono.'}).catch(function(){$('err').textContent='Tieni premuto nel campo Telefono e scegli Incolla.'})};
