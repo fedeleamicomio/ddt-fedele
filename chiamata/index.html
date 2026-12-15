@@ -42,6 +42,7 @@ pre{white-space:pre-wrap;font:14px/1.4 inherit;background:#fbfaf7;border:1px sol
 
 <form id="f" class="hide" autocomplete="off" novalidate>
 <h1>📞 Nuova chiamata</h1>
+<a id="lastl" class="bt gr hide" href="#"></a>
 <p class="sub">Scrivi quello che sai: il resto arriva con il modulo del cliente o al ritiro. Puoi dettare con il microfono della tastiera.</p>
 
 <label class="t" for="op">Chiamata presa da</label>
@@ -121,7 +122,7 @@ pre{white-space:pre-wrap;font:14px/1.4 inherit;background:#fbfaf7;border:1px sol
 </div>
 
 <a class="bt gr" href="https://fedeleamicomio.com/menu-operatori/">🏠 Menu</a>
-<p class="ver">Chiamata · versione 2026-12-14b</p>
+<p class="ver">Chiamata · versione 2026-12-15a</p>
 </main>
 <script>
 (function(){
@@ -159,6 +160,7 @@ var HASD=D&&FIELDS.some(function(i){return D[i]});
 var L0=null;try{L0=JSON.parse(ls('chLast')||'null')}catch(e){}
 upd();
 if(!t&&!qt&&!HASD&&L0&&L0.id){show(L0)}else{draft()}
+if(L0&&L0.id&&$('ok').classList.contains('hide')){$('lastl').textContent='↩︎ Ultima chiamata salvata: '+(L0.an||'Senza nome')+(L0.cli?' – '+L0.cli:'');$('lastl').classList.remove('hide');$('lastl').onclick=function(e){e.preventDefault();show(L0)}}
 $('f').addEventListener('change',function(){upd();draft()});
 $('f').addEventListener('input',draft);
 $('paste').onclick=function(){if(!navigator.clipboard||!navigator.clipboard.readText){$('err').textContent='Il telefono non permette di incollare da qui: tieni premuto nel campo e scegli Incolla.';return}navigator.clipboard.readText().then(function(x){var d=String(x||'').replace(/[^0-9+]/g,'');if(d.replace(/\D/g,'').length>=6){$('tel').value=d;draft()}else $('err').textContent='Negli appunti non c’è un numero di telefono.'}).catch(function(){$('err').textContent='Tieni premuto nel campo Telefono e scegli Incolla.'})};
@@ -166,8 +168,9 @@ function showSel(){$('csel').textContent='✓ '+CNAME;$('csel').classList.remove
 function cerca(){var q=$('cq').value.trim();if(q.length<3){$('cmsg').textContent='Scrivi almeno 3 lettere.';return}$('cmsg').textContent='Cerco…';
 fetch(CERCA+'?k='+encodeURIComponent(KEY)+'&q='+encodeURIComponent(q)).then(function(r){return r.text()}).then(function(tx){var R=$('cres');R.innerHTML='';var L=tx.split('\n').map(function(l){return l.split('|')}).filter(function(a){return a[0]&&a[0]!=='x'&&a[1]});
 $('cmsg').textContent=L.length?'Tocca quella giusta:':'Nessuna scheda trovata: scrivi il nome nelle note.';
-L.forEach(function(a){var d=document.createElement('div');d.innerHTML='<b></b><small></small>';d.querySelector('b').textContent=a[1];d.querySelector('small').textContent=[a[7],a[3],a[6]].filter(Boolean).join(' · ');d.onclick=function(){CID=a[0];CNAME=a[1];showSel();R.classList.add('hide');$('cmsg').textContent='';if(!$('tel').value&&a[3])$('tel').value=a[3].replace(/[^0-9+]/g,'');if(!$('ind').value)$('ind').value=a[1]+(a[2]?', '+a[2]:(a[7]?', '+a[7]:''));draft()};R.appendChild(d)});R.classList.toggle('hide',!L.length)}).catch(function(){$('cmsg').textContent='Ricerca non riuscita: riprova o scrivi il nome nelle note.'})}
+L.forEach(function(a){var d=document.createElement('div');d.innerHTML='<b></b><small></small>';d.querySelector('b').textContent=a[1];d.querySelector('small').textContent=[a[7],a[3],a[6]].filter(Boolean).join(' · ');d.onclick=function(){CID=a[0];CNAME=a[1];showSel();R.classList.add('hide');$('cmsg').textContent='';if(!$('tel').value&&a[3])$('tel').value=telUno(a[3]);if(!$('ind').value)$('ind').value=a[1]+(a[2]?', '+a[2]:(a[7]?', '+a[7]:''));draft()};R.appendChild(d)});R.classList.toggle('hide',!L.length)}).catch(function(){$('cmsg').textContent='Ricerca non riuscita: riprova o scrivi il nome nelle note.'})}
 $('cgo').onclick=cerca;$('cq').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();cerca()}});
+function telUno(x){var parts=String(x||'').split(/[\/;,]|\s[-–]\s|\s{2,}|\boppure\b|\be\b/i).map(function(t){return t.replace(/[^0-9+]/g,'')}).filter(function(t){return t.replace(/\D/g,'').length>=6});if(!parts.length)return '';var m=parts.filter(function(t){return /^(\+?39)?3\d{8,9}$/.test(t)})[0];return m||parts[0]}
 function rt(s){s=String(s||'');var o=[];for(var i=0;i<s.length;i+=1900)o.push({ text: { content: s.slice(i,i+1900) } });return o}
 function sel(v){return v?{ select: { name: v } }:{ select: null }}
 $('f').onsubmit=function(ev){ev.preventDefault();$('err').textContent='';
@@ -204,7 +207,7 @@ var sum=$('sum');sum.innerHTML='';function ln(a,b){if(!b)return;var p=document.c
 ln('🐾',(S.an||'Senza nome')+(S.sp?' · '+S.sp:''));ln('👤',S.cli);ln('📱',S.tel);ln('🕯️',S.sv&&S.sv!=='Da decidere'?S.sv:'');ln('📍',S.ind);ln('📝',S.nt);
 var n=S.an;var m='https://fedeleamicomio.com/ricordo/\n\nBuongiorno, sono '+chiN+' di Fedele Amico Mio. Mi dispiace molto per la perdita '+(n?'di '+n+'. Per prendercene cura':'del vostro compagno. Per prenderci cura di lui')+' con tutta l’attenzione che merita, vi chiedo di compilare questo breve modulo, ci vorranno solo pochi minuti: '+MODULO+'?m='+S.c+'\nQui trovate anche il nostro catalogo delle urne, potete guardarlo con calma: https://wa.me/c/393601040312\nSe preferite, potete anche scrivermi i dati qui in chat. Vi ricontatto io appena possibile. Sono vicino a voi in questo momento.';
 $('msg').textContent=m;
-var tt=(S.tel||'').replace(/[^0-9]/g,'');if(tt.indexOf('00')===0)tt=tt.slice(2);else if(tt&&tt.length<=10)tt='39'+tt;
+var tt=telUno(S.tel).replace(/[^0-9]/g,'');if(tt.indexOf('00')===0)tt=tt.slice(2);else if(tt&&tt.length<=10)tt='39'+tt;
 $('dwa').classList.toggle('hide',!tt);$('notel').classList.toggle('hide',!!tt);
 $('wa').href='https://wa.me/'+tt+'?text='+enc(m);$('wb').href='https://web.whatsapp.com/send?phone='+tt+'&text='+enc(m);
 function inv(){S.inv=1;ls('chLast',JSON.stringify(S));grp();try{fetch(HOOK+'?k='+enc(KEY)+'&a=inv&id='+enc(S.id),{ keepalive: true })}catch(e){}}
