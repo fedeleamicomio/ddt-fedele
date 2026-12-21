@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Completa / modifica DDT</title>
+<link rel="apple-touch-icon" href="https://fedeleamicomio.com/menu-operatori/logo.png">
+<link rel="stylesheet" href="../app.css?v=2026-12-13a">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+.it{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 13px;border:1px solid #e2ddd4;border-radius:12px;background:#fff;color:#2b2a28;font-weight:400;font-size:15px}
+.it b{font-size:16px}.it span{color:#6f6a62;font-size:14px}
+.it.nod{border-color:#c9a227;background:#fbf6e6}
+.bd{display:inline-block;font-size:12px;padding:2px 7px;border-radius:6px;background:#c9a227;color:#fff;margin-left:6px}
+.ok{margin-top:14px;padding:12px;border-radius:12px;background:#eef1ea;color:#3f6b2e;font-weight:600}
+.ko{margin-top:14px;padding:12px;border-radius:12px;background:#f6d7d2;color:#7a1f12;font-weight:600}
+.sum{margin-top:10px;padding:12px;border-radius:12px;background:#fff;border:1px solid #e2ddd4;font-size:15px;white-space:pre-line}
+.flt{display:flex;gap:8px}.flt button{margin-top:8px}
+#hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>✏️ Completa / modifica DDT</h1>
+<p class="cm" id="intro">DDT già fatti ma <b>non ancora pesati al tempio</b>. Qui completi i dati del proprietario arrivati dopo o cambi servizio, urna, ciondoli, prezzo, riconsegna. Il documento di trasporto firmato (pagina 1) non cambia: si rifà solo la scheda servizio.</p>
+
+<div id="lista">
+  <div class="flt"><button type="button" class="sec" id="mine">Solo i miei DDT</button><button type="button" class="sec" id="ref">↻ Aggiorna</button></div>
+  <div id="st" class="cm">Carico i DDT…</div>
+  <div id="items"></div>
+</div>
+
+<form id="f" class="hide" autocomplete="off">
+  <div id="hd" class="cs"></div>
+  <div id="nodbox" class="note hide">👤 Dati del proprietario da completare: la struttura ha affidato l’animale senza i dati della famiglia. Quando li hai, scrivili qui: il proprietario diventa il cliente (fattura e riconsegna), la struttura resta come veterinario.</div>
+
+  <h2>Proprietario dell’animale</h2>
+  <div id="cqw"><label for="cq">Cerca in anagrafica (se è già cliente)</label><input id="cq" type="search" placeholder="Cognome, nome o telefono"><div id="cr"></div></div>
+  <div id="cs" class="cs hide"></div>
+  <label for="m_cli">Nome e cognome</label><input id="m_cli">
+  <label for="m_cf">Codice fiscale</label><input id="m_cf" autocapitalize="characters" maxlength="20" placeholder="16 caratteri (o P.IVA di 11 cifre)">
+  <label>Residenza</label><input id="m_via" placeholder="Via e numero civico">
+  <div class="two" style="margin-top:8px"><div><input id="m_cap" inputmode="numeric" maxlength="5" placeholder="CAP"></div><div><input id="m_prv" maxlength="2" autocapitalize="characters" placeholder="Prov."></div></div>
+  <input id="m_com" placeholder="Comune" style="margin-top:8px">
+  <div class="two"><div><label for="m_tel">Telefono</label><input id="m_tel" type="tel"></div><div><label for="m_mail">Mail</label><input id="m_mail" type="email"></div></div>
+
+  <h2>Servizio</h2>
+  <div class="pills">
+    <label><input type="radio" name="sv" value="Insieme">Insieme (cremazione collettiva)</label>
+    <label><input type="radio" name="sv" value="Con Te">Con Te (cremazione singola)</label>
+    <label><input type="radio" name="sv" value="Per sempre">Per Sempre (singola assistita)</label>
+  </div>
+  <label class="chk hide" id="vdw"><input type="checkbox" id="m_vd">🎬 Con Te + video dell’inserimento nel crematorio</label>
+  <div id="cerw" class="hide"><label for="m_cer">Giorno e ora della cerimonia (vuoto = da concordare)</label><input type="datetime-local" id="m_cer"></div>
+
+  <div id="indw">
+    <h2>Urna e ciondoli</h2>
+    <label for="m_us">Urna</label><select id="m_us"><option value="">— nessuna / da decidere —</option></select>
+    <label for="m_pu">Prezzo urna € (vuoto = prezzo di listino)</label><input id="m_pu" inputmode="decimal">
+    <label for="m_urna">Note urna (colore, incisione…)</label><input id="m_urna">
+    <div class="two"><div><label for="m_nc">Ciondoli (n.)</label><input id="m_nc" inputmode="numeric" placeholder="0"></div><div><label for="m_pc">Prezzo ciondoli €</label><input id="m_pc" inputmode="decimal"></div></div>
+    <h2>Riconsegna delle ceneri</h2>
+    <select id="m_ric"><option value="">—</option><option value="Ritirata in sede">Al Fedele (in sede)</option><option value="Consegnata a domicilio">Al domicilio del proprietario</option><option value="Consegnata in clinica / collaboratore">In clinica / dal collaboratore</option></select>
+    <label for="m_iric">Indirizzo di riconsegna</label><input id="m_iric">
+    <div id="rcw" class="hide"><label>Possiamo scrivere alla famiglia su WhatsApp qualche giorno dopo la riconsegna?</label><div class="pills inl"><label><input type="radio" name="rc" value="Accetta">Sì, accetta</label><label><input type="radio" name="rc" value="Non accetta">No</label></div></div>
+  </div>
+
+  <h2>Prezzo e pagamento</h2>
+  <label for="m_imp">Prezzo della cremazione € (IVA compresa)</label><input id="m_imp" inputmode="decimal">
+  <label for="m_acc">Acconto €</label><input id="m_acc" inputmode="decimal">
+  <label for="m_pag">Pagamento</label><select id="m_pag"><option value="">—</option><option value="Carta">POS</option><option value="Bonifico">Bonifico</option><option value="Contanti">Contante</option><option value="Alla riconsegna">Alla riconsegna</option></select>
+  <div class="tot" id="tt"></div>
+
+  <h2>Nota</h2>
+  <label for="m_nota">Cosa è cambiato o cosa ha detto la famiglia (facoltativo)</label><input id="m_nota" placeholder="Es. la famiglia ha chiamato alle 15:30">
+
+  <div id="sum" class="sum hide"></div>
+  <div id="err" class="err"></div>
+  <button type="submit" id="go">💾 Salva</button>
+  <button type="button" class="sec" id="back">← Torna all’elenco</button>
+  <div id="res"></div>
+</form>
+
+<a class="mn" href="https://fedeleamicomio.com/menu-operatori/">🏠 Menu</a>
+<div class="ver">versione 2026-12-21a</div>
+</main>
+
+<!-- campi richiesti da pdf.js (usato solo per disegnare la scheda) -->
+<div id="hidden"><p id="tlt"></p><h1 id="hn"></h1><p id="su"></p><p id="st2"></p><button id="dl"></button><p id="hs"></p><button id="op"></button><div id="v_p"></div><div id="v_num"></div><script type="application/json" id="pj">{}</script><div id="v_k"></div></div>
+<script>window.PDF_LIB = 1;</script>
+<script>
+// pdf.js cerca l'elemento «st»: in questa pagina «st» è lo stato dell'elenco, va bene lo stesso.
+</script>
+<script src="../pdf/pdf.js?v=2026-12-21b"></script>
+<script src="modifica.js?v=2026-12-21a"></script>
+</body>
+</html>

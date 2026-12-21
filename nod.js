@@ -53,4 +53,5 @@
     } catch (x) {}
   });
   sync();
+  try { var ML = $('modl'); if (ML) ML.href = 'modifica/?k=' + encodeURIComponent(KEY) + (localStorage.getItem('op') ? '&op=' + localStorage.getItem('op') : ''); } catch (e) {}
 })();
