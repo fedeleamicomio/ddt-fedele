@@ -320,7 +320,7 @@
     if (v.cf) { if (/^[0-9]{11}$/.test(v.cf)) cp['Partita IVA'] = { number: Number(v.cf) }; else ct('Codice fiscale', v.cf); }
     ct('Indirizzo completo', v.via); if (v.cap) cp['CAP'] = { number: Number(v.cap) }; ct('Comune', v.com); ct('Provincia', v.prv);
     if (v.tel) cp['Telefono'] = { rich_text: rt(v.tel.replace(/ /g, '')) }; if (v.mail) cp['Email'] = { email: v.mail };
-    if (completa) {
+    if (completa && !g) {
       if (NEWC) { P['Anagrafica cliente'] = { relation: [{ id: NEWC }] }; body.c = NEWC; body.bc = JSON.stringify({ properties: cp }); }
       else {
         P['Anagrafica cliente'] = { relation: [] };
