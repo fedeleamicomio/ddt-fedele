@@ -17,6 +17,44 @@
   var TT0 = $('tt');
   TT0.parentNode.insertBefore(H, TT0);
 
+  // freezer con due prezzi (solo svuotamento / insieme a una singola): si sceglie con un tocco
+  var FZ = '';
+  var B = document.createElement('div');
+  B.id = 'lsb';
+  B.style.cssText = 'display:none;gap:8px;margin-top:8px';
+  [['solo', 'Solo svuotamento'], ['sing', 'Insieme a una singola']].forEach(function (x) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'sec'; b.setAttribute('data-fz', x[0]); b.setAttribute('data-t', x[1]);
+    b.style.cssText = 'flex:1;width:auto;margin:0;padding:10px 6px';
+    b.onclick = function () {
+      FZ = x[0];
+      // toccare un pulsante è una scelta esplicita: sostituisce la cifra già scritta
+      lastImp = $('n_imp').value.trim();
+      apply();
+    };
+    B.appendChild(b);
+  });
+  TT0.parentNode.insertBefore(B, TT0);
+  function isFz() { return $('n_nome').value.trim().toLowerCase() == 'freezer'; }
+  // le due righe del freezer: una a pagamento e una a zero; altrimenti null
+  function due() {
+    var R = rows('Svuotamento freezer');
+    if (R.length != 2) return null;
+    var z = R.filter(function (r) { return r.pr === 0; }), p = R.filter(function (r) { return r.pr > 0; });
+    return (z.length == 1 && p.length == 1) ? { solo: p[0], sing: z[0] } : null;
+  }
+  function buttons(on) {
+    var d = on && isFz() && sv() ? due() : null;
+    B.style.display = d ? 'flex' : 'none';
+    if (!d) return;
+    [].slice.call(B.children).forEach(function (b) {
+      var k = b.getAttribute('data-fz'), sel = k == FZ;
+      b.textContent = (sel ? '✓ ' : '') + b.getAttribute('data-t') + ' – ' + (d[k].pr ? eu(d[k].pr) : 'gratis');
+      b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+      b.style.outline = sel ? '2px solid #5c7a4b' : 'none';
+    });
+  }
+
   function r2x(v) { return Math.round(v * 100) / 100; }
   function eu(v) { return '€ ' + r2x(v).toFixed(2).replace('.', ','); }
   function n0(v) { v = String(v == null ? '' : v).replace(',', '.').trim(); return (v !== '' && !isNaN(v)) ? Number(v) : null; }
@@ -75,10 +113,11 @@
   }
   // → { net, txt } oppure { msg }
   function calc() {
-    var s = sv(), kg = n0($('n_peso').value), fz = $('n_nome').value.trim().toLowerCase() == 'freezer';
+    var s = sv(), kg = n0($('n_peso').value), fz = isFz(), d2 = fz ? due() : null;
     if (!s) return { msg: 'Scegli il servizio per vedere il prezzo.' };
     var un1 = US.selectedIndex > 0 ? US.options[US.selectedIndex].getAttribute('data-n') || '' : '';
-    var r = pick(fz ? 'Svuotamento freezer' : (s == 'Insieme' ? 'Cremazione collettiva' : 'Cremazione singola'), kg, un1);
+    if (d2 && !FZ) return { msg: 'Tocca qui sotto: è solo uno svuotamento o c’è anche una singola?' };
+    var r = d2 ? d2[FZ] : pick(fz ? 'Svuotamento freezer' : (s == 'Insieme' ? 'Cremazione collettiva' : 'Cremazione singola'), kg, un1);
     if (!r) return { msg: (fz ? 'Lo svuotamento freezer' : (s == 'Insieme' ? 'La collettiva' : 'La singola')) + ' non è nel listino: scrivi il prezzo a mano.' };
     if (r === 'kg') return { msg: 'Scrivi il peso presunto: il prezzo dipende dalla fascia.' };
     if (r === 'urna') return { msg: 'Scegli l’urna: in questo listino è compresa nel prezzo.' };
@@ -113,7 +152,17 @@
   }
 
   function apply() {
-    var on = LST.length > 0;
+    // chi ha concordato solo il freezer (Conti) per il resto segue listino privati e sconto
+    var part = LST.length > 0 && LST.every(function (r) { return r.sv == 'Svuotamento freezer'; });
+    var on = LST.length > 0 && (!part || isFz());
+    if (!isFz()) FZ = '';
+    buttons(on);
+    if (!on && part) {
+      if (H.style.display == 'block') { H.style.display = 'none'; H.textContent = ''; }
+      if (document.querySelector('input[name=sc]:disabled')) { sconto(false); rs('sc', ''); }
+      if (lastImp !== null && $('n_imp').value.trim() === lastImp) $('n_imp').value = '';
+      lastImp = null;
+    }
     if (!on) { incl = false; if (LU || lastPu !== null) { labels(); urna(); } else labels(); upd(); return; }
     var c = calc(), was = incl;
     incl = !!c.incl;
@@ -160,11 +209,12 @@
   }
   function use(L) { LST = L; LU = L.length ? L[0].lu : ''; apply(); if (L.length) document.body.dispatchEvent(new Event('change', { bubbles: true })); }
   function reset() {
-    seq++; CID = ''; LST = []; LU = ''; incl = false; lastImp = null; lastPu = null;
+    seq++; CID = ''; LST = []; LU = ''; incl = false; lastImp = null; lastPu = null; FZ = '';
+    B.style.display = 'none';
     H.style.display = 'none'; H.textContent = ''; sconto(false); labels();
   }
   function load(cid) {
-    var my = ++seq, k = 'lst1_' + cid, c = null;
+    var my = ++seq, k = 'lst2_' + cid, c = null;
     CID = cid;
     try { c = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
     if (c && Date.now() - c.t < TTL) { use(c.L); return; }
@@ -204,7 +254,7 @@
   document.addEventListener('change', function (e) { if (e.target === P) reset(); }, true);
   document.addEventListener('change', function () { setTimeout(check, 0); });
   // in fase di cattura: il pulsante del cliente sparisce appena toccato
-  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#cr,#cs')) setTimeout(check, 0); }, true);
+  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#cr,#cs,#fzb')) setTimeout(check, 0); }, true);
   document.addEventListener('input', function (e) {
     var i = e.target && e.target.id;
     if (i == 'n_peso' || i == 'n_nome') setTimeout(check, 0);
