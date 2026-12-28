@@ -203,7 +203,8 @@
   // cambio di pratica: si azzera tutto prima che l'app riempia i campi nuovi
   document.addEventListener('change', function (e) { if (e.target === P) reset(); }, true);
   document.addEventListener('change', function () { setTimeout(check, 0); });
-  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#cr,#cs')) setTimeout(check, 0); });
+  // in fase di cattura: il pulsante del cliente sparisce appena toccato
+  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#cr,#cs')) setTimeout(check, 0); }, true);
   document.addEventListener('input', function (e) {
     var i = e.target && e.target.id;
     if (i == 'n_peso' || i == 'n_nome') setTimeout(check, 0);
