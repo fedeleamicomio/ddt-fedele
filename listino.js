@@ -29,18 +29,20 @@
     b.onclick = function () {
       FZ = x[0];
       // toccare un pulsante è una scelta esplicita: sostituisce la cifra già scritta
-      lastImp = $('n_imp').value.trim();
+      // (se il prezzo non è concordato, quella scritta a mano resta)
+      var d = due();
+      if (d && d[FZ].pr !== null) lastImp = $('n_imp').value.trim();
       apply();
     };
     B.appendChild(b);
   });
   TT0.parentNode.insertBefore(B, TT0);
   function isFz() { return $('n_nome').value.trim().toLowerCase() == 'freezer'; }
-  // le due righe del freezer: una a pagamento e una a zero; altrimenti null
+  // le due righe del freezer: una a zero e una a pagamento (o senza prezzo concordato); altrimenti null
   function due() {
-    var R = rows('Svuotamento freezer');
+    var R = LST.filter(function (r) { return r.sv == 'Svuotamento freezer'; });
     if (R.length != 2) return null;
-    var z = R.filter(function (r) { return r.pr === 0; }), p = R.filter(function (r) { return r.pr > 0; });
+    var z = R.filter(function (r) { return r.pr === 0; }), p = R.filter(function (r) { return r.pr !== 0; });
     return (z.length == 1 && p.length == 1) ? { solo: p[0], sing: z[0] } : null;
   }
   function buttons(on) {
@@ -49,7 +51,7 @@
     if (!d) return;
     [].slice.call(B.children).forEach(function (b) {
       var k = b.getAttribute('data-fz'), sel = k == FZ;
-      b.textContent = (sel ? '✓ ' : '') + b.getAttribute('data-t') + ' – ' + (d[k].pr ? eu(d[k].pr) : 'gratis');
+      b.textContent = (sel ? '✓ ' : '') + b.getAttribute('data-t') + ' – ' + (d[k].pr === null ? 'prezzo a mano' : d[k].pr ? eu(d[k].pr) : 'gratis');
       b.setAttribute('aria-pressed', sel ? 'true' : 'false');
       b.style.outline = sel ? '2px solid #5c7a4b' : 'none';
     });
@@ -117,6 +119,7 @@
     if (!s) return { msg: 'Scegli il servizio per vedere il prezzo.' };
     var un1 = US.selectedIndex > 0 ? US.options[US.selectedIndex].getAttribute('data-n') || '' : '';
     if (d2 && !FZ) return { msg: 'Tocca qui sotto: è solo uno svuotamento o c’è anche una singola?' };
+    if (d2 && d2[FZ].pr === null) return { msg: 'Senza singola il prezzo non è concordato: scrivilo a mano.' };
     var r = d2 ? d2[FZ] : pick(fz ? 'Svuotamento freezer' : (s == 'Insieme' ? 'Cremazione collettiva' : 'Cremazione singola'), kg, un1);
     if (!r) return { msg: (fz ? 'Lo svuotamento freezer' : (s == 'Insieme' ? 'La collettiva' : 'La singola')) + ' non è nel listino: scrivi il prezzo a mano.' };
     if (r === 'kg') return { msg: 'Scrivi il peso presunto: il prezzo dipende dalla fascia.' };
