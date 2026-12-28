@@ -75,7 +75,7 @@
   }
 
   // ---------- listino urne (stessa copia dell'app DDT) ----------
-  var URNE = [];
+  var URNE = [], PUS = '';
   function setUrne(L) {
     URNE = L || [];
     var S = $('m_us'), cur = S.value;
@@ -86,21 +86,35 @@
       var o = document.createElement('option'); o.value = u[0]; o.textContent = u[1] + (u[2] !== '' ? ' – € ' + u[2] : ''); S.appendChild(o);
     });
     if (cur) S.value = cur;
+    if (CUR) uLabels();
   }
   function uName(id) { var u = URNE.filter(function (x) { return x[0] == id; })[0]; return u ? u[1] : ''; }
-  function uPrice(id) { var u = URNE.filter(function (x) { return x[0] == id; })[0]; return (u && u[2] !== '') ? Number(u[2]) : null; }
-  function cPrice() { var u = URNE.filter(function (x) { return /ciondol/i.test(x[1]); })[0]; return (u && u[2] !== '') ? Number(u[2]) : null; }
+  // cliniche e collaboratori (dal 28/12): prezzo rivenditore o Cavour 15 + IVA, come la formula di Notion
+  function price(u) {
+    if (!u) return null;
+    var lu = CUR ? ru(CUR, 'Listino urne scheda') : '', p = '';
+    if (lu == 'Cavour 15') p = u[4] || '';
+    if (lu && p === '') p = u[3] || '';
+    if (p !== '') return r2(Number(p) * (cb(CUR, 'Ghost') ? 1 : 1.22));
+    return u[2] !== '' ? Number(u[2]) : null;
+  }
+  function uPrice(id) { return price(URNE.filter(function (x) { return x[0] == id; })[0]); }
+  function cPrice() { return price(URNE.filter(function (x) { return /ciondol/i.test(x[1]); })[0]); }
+  function uLabels() {
+    [].slice.call($('m_us').options).forEach(function (o) { if (!o.value) return; var p = uPrice(o.value); o.textContent = uName(o.value) + (p !== null ? ' – € ' + eu(p) : ''); });
+  }
+  function np(r, k) { var x = r.properties[k]; return (x && typeof x.number == 'number') ? String(x.number) : ''; }
   (function () {
     var c = null, t = 0;
-    try { c = JSON.parse(localStorage.getItem('urne1') || 'null'); t = Number(localStorage.getItem('urne1t')) || 0; } catch (e) {}
+    try { c = JSON.parse(localStorage.getItem('urne2') || 'null'); t = Number(localStorage.getItem('urne2t')) || 0; } catch (e) {}
     if (c && c.length) setUrne(c);
     if (!(c && c.length) || Date.now() - t > 21600000) {
       fetch(HDDT + '?k=' + encodeURIComponent(KEY) + '&u=1').then(function (r) { return r.json(); }).then(function (j) {
         var L = (j.results || []).map(function (r) {
           var p = r.properties['Prezzo listino'], u = r.properties.Urna;
-          return [r.id, u ? (u.title || u.rich_text || []).map(function (z) { return z.plain_text; }).join('') : '', (p && typeof p.number == 'number') ? String(p.number) : ''];
+          return [r.id, u ? (u.title || u.rich_text || []).map(function (z) { return z.plain_text; }).join('') : '', (p && typeof p.number == 'number') ? String(p.number) : '', np(r, 'Prezzo rivenditore'), np(r, 'Prezzo Cavour 15')];
         });
-        try { localStorage.setItem('urne1', JSON.stringify(L)); localStorage.setItem('urne1t', String(Date.now())); } catch (e) {}
+        try { localStorage.setItem('urne2', JSON.stringify(L)); localStorage.setItem('urne2t', String(Date.now())); } catch (e) {}
         setUrne(L);
       }).catch(function () {});
     }
@@ -156,6 +170,7 @@
     $('m_tel').value = NOD ? '' : O.tel; $('m_mail').value = NOD ? '' : O.mail;
     sh('cqw', NOD); $('cq').value = ''; $('cr').innerHTML = ''; sh('cs', false);
     rs('sv', O.sv); $('m_vd').checked = O.vd; $('m_cer').value = O.cer;
+    uLabels(); PUS = O.us;
     $('m_us').value = O.us; if ($('m_us').selectedIndex < 0) $('m_us').value = '';
     $('m_pu').value = O.pu === null ? '' : eu(O.pu); $('m_urna').value = O.urna;
     $('m_nc').value = O.nc ? String(O.nc) : ''; $('m_pc').value = O.pc ? eu(O.pc) : '';
@@ -201,6 +216,12 @@
     }
     var d = diff(v); $('sum').textContent = d.length ? 'Modifiche: ' + d.join('; ') : 'Nessuna modifica.'; sh('sum', true);
   }
+  // urna cambiata: se il prezzo scritto era quello di listino dell'urna di prima, si passa al listino della nuova
+  $('m_us').addEventListener('change', function () {
+    var pu = num($('m_pu').value);
+    if (ru(CUR, 'Listino urne scheda') && pu !== null && PUS && pu === uPrice(PUS)) $('m_pu').value = '';
+    PUS = $('m_us').value; upd();
+  });
   $('f').addEventListener('input', upd);
   $('f').addEventListener('change', function (e) {
     if (e.target.id == 'm_nc') { var lp = cPrice(), n = parseInt($('m_nc').value, 10) || 0; if (lp !== null && n > 0 && !$('m_pc').value) $('m_pc').value = eu(n * lp); }

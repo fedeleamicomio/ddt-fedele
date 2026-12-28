@@ -8,6 +8,7 @@ La pagina è statica: Make serve solo i dati e crea il documento.
 - `boot.js` – chiave dell'operatore (dal link `?k=…`, poi salvata nel telefono)
 - `app.js` – logica del modulo (come la pagina che stava in Make, scenario 8470442 modulo 7)
 - `extra.js` – aggiunte che stavano nello script esterno 8898286 `s=ddt` (anagrafica, proprietario, video, riconsegna, ciondoli, codice fiscale a caselle)
+- `listino.js` – prezzi concordati di cliniche e collaboratori (cremazione dal 🤝 Listino, urne dal prezzo rivenditore o Cavour 15), letti dalla rotta `l=1` di 8539317
 - `load.js` – elenco delle pratiche da Make (rotta `j=1`, a blocchi di 100, tenuto 90 secondi nel telefono)
 
 Nessuna chiave è scritta nei file: senza `?k=` la pagina non mostra nulla e Make non risponde con dati.
